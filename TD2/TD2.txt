@@ -1,0 +1,102 @@
+#Lancer mongodb, connectez vous dessus et créer une base « inis », avec une collection « todo »
+mabase> use inis
+inis> db.createCollection("todo")
+
+#Insérer quelques documents décrivant des tâches, en utilisant par exemple les champs
+« importance », « urgence » (nombre entier), « libellé », « participants » etc.
+inis> db.todo.insertMany([
+  {
+    libelle: "Préparer la réunion d’équipe",
+    importance: 5,
+    urgence: 4,
+    participants: ["Alice", "Bob", "Claire"],
+    statut: "en cours"
+  },
+  {
+    libelle: "Rédiger le rapport mensuel",
+    importance: 4,
+    urgence: 3,
+    participants: ["David"],
+    statut: "à faire"
+  },
+  {
+    libelle: "Mettre à jour le site web",
+    importance: 3,
+    urgence: 2,
+    participants: ["Emma", "François"],
+    statut: "en attente"
+  },
+  {
+    libelle: "Organiser la formation interne",
+    importance: 2,
+    urgence: 1,	
+    participants: ["Alice", "Hugo"],
+    statut: "à planifier"
+  }
+])
+
+#rechercher les tâches urgentes, les trier par ordre alphabétique
+inis>db.todo.find({ urgence: { $gte: 3 } }).sort({ libelle: 1 }).pretty()
+
+#compter les tâches par importance
+inis> db.todo.aggregate([
+  { $group: { _id: "$importance", total: { $sum: 1 } } },
+  { $sort: { _id: 1 } } // tri par importance croissante
+])
+
+#marquer des tâches « terminé », supprimer les tâches terminées, …
+inis>db.todo.updateOne(
+  { libelle: "Rédiger le rapport mensuel" },
+  { $set: { statut: "terminé" } }
+)
+inis>db.todo.updateMany(
+  { urgence: { $gte: 3 } },
+  { $set: { statut: "terminé" } }
+)
+
+#Lister les participants de la tâche « POC SIG »
+inis>db.todo.find(
+  { libelle: "POC SIG" },
+  { participants: 1, _id: 0 }
+)
+
+#Ajouter le participant « Gérard Majax » au projet « POC SIG 
+inis>db.todo.updateOne(
+  { libelle: "POC SIG" },
+  { $push: { participants: "Gérard Majax" } }
+)
+
+#Augmenter de 1 l’urgence de « POC SIG »
+inis>db.todo.updateOne(
+  { libelle: "POC SIG" },
+  { $inc: { urgence: 1 } }
+)
+
+#Modifier la tâche « Repas de fin d’année » en spécifiant la date. Utiliser une commande qui, si la tâche n’existe pas, la crée.
+inis>db.todo.updateOne(
+  { libelle: "Repas de fin d’année" }, 
+  { $set: { date: new Date("2025-12-20") } },  
+  { upsert: true }  
+)
+
+#Créer une table « Réunion improvisée » qui se déroule aujourd’hui.
+inis>db.todo.insertOne({
+  libelle: "Réunion improvisée",
+  importance: 3,
+  urgence: 5,
+  participants: [],
+  statut: "à faire",
+  date: new Date()  
+})
+
+#Lister les tâches qui ont la même liste de participants que « Conférence Big Data »
+inis>const task = db.todo.findOne(
+  { libelle: "Conférence Big Data" },
+  { projection: { participants: 1 } }  
+)
+inis>db.todo.find(
+  { participants: participantsConf }
+).pretty();
+
+#Supprimer la collection todo
+inis>db.todo.drop()
