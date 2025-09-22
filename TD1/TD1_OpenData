@@ -1,0 +1,19 @@
+1: Chaque système de coordonnées a un code EPSG unique, ce qui permet de l’identifier facilement.
+EPSG = European Petroleum Survey Group (un ancien organisme qui a créé une base de données standardisée de systèmes de coordonnées).
+
+2. Représentation et stockage différent. 
+Vectorielle = coordonnées précises (x, y, et éventuellement z).
+Raster = image composée de pixels (grille), chaque pixel a une valeur qui représente une information (couleur, altitude, température…).
+
+La note TBL fait référence au système d’étoiles de Tim Berners-Lee pour mesurer le niveau d’ouverture et de réutilisabilité des données publiées sur le web.
+
+★: PDF
+★★: XLS,XML
+★★★:CSV, JSON, GeoJSON, XML
+★★★★: Chaque ville a son URI unique
+★★★★★: Liens entre un code INSEE et Wikipédia, OpenStreetMap, etc.
+
+La FAIRisation désigne l’application des principes FAIR à des données pour les rendre :
+Findable (Facile à trouver) – Accessible (Facile à obtenir) – Interoperable (Compatibles avec d’autres données) – Reusable (Réutilisables à long terme).
+
+
